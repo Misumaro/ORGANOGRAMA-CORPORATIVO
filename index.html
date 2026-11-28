@@ -1,287 +1,469 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt-BR" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Organograma Corporativo Oficial</title>
-    
-    <!-- Fonte Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-    
+    <title>Organograma Corporativo Oficial — Governança e Estrutura</title>
+    <meta name="description" content="Infográfico interativo de governança e organograma corporativo com expansão multinível, linhas 3D volumétricas, busca instantânea, painel executivo e animações GSAP.">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#2563EB">
+    <link rel="canonical" href="https://misumaro.github.io/ORGANOGRAMA-CORPORATIVO/">
+
+    <!-- Open Graph / Twitter Cards -->
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:title" content="Organograma Corporativo Oficial — Governança e Estrutura">
+    <meta property="og:description" content="Infográfico interativo de governança e organograma corporativo com animações coreografadas em GSAP e layout em CSS Grid.">
+    <meta property="og:url" content="https://misumaro.github.io/ORGANOGRAMA-CORPORATIVO/">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Organograma Corporativo Oficial — Governança e Estrutura">
+    <meta name="twitter:description" content="Infográfico interativo de governança e organograma corporativo com animações coreografadas em GSAP e layout em CSS Grid.">
+
+    <!-- Content Security Policy (CSP) -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+
+    <!-- Tipografia Editorial & Corporativa (Lexend + Source Sans 3 + JetBrains Mono) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Lexend:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+
     <!-- CSS Externo -->
     <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-    <!-- BOTÃO VOLTAR (Com link de exemplo) -->
-    <a href="https://github.com/Misumaro/ORGANOGRAMA-CORPORATIVO" class="btn-back">← Voltar</a>
+    <!-- BARRA DE NAVEGAÇÃO, BUSCA E CONTROLES -->
+    <nav class="top-toolbar" aria-label="Controles do organograma">
+        <div class="toolbar-left">
+            <a href="https://github.com/Misumaro/ORGANOGRAMA-CORPORATIVO" class="btn-back" rel="noopener noreferrer" aria-label="Voltar para o repositório no GitHub">
+                <span aria-hidden="true">←</span> Voltar
+            </a>
 
-    <div id="pan-container">
+            <!-- BUSCA INSTANTÂNEA (SPOTLIGHT) -->
+            <div class="search-box" role="search">
+                <svg class="search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="2"/>
+                    <path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <input
+                    type="search"
+                    id="org-search-input"
+                    class="search-input"
+                    placeholder="Buscar setor ou cargo (Ctrl+K)..."
+                    aria-label="Buscar setor ou cargo no organograma"
+                    autocomplete="off"
+                >
+                <span id="search-count-badge" class="search-badge is-hidden" aria-live="polite">0</span>
+                <button type="button" id="btn-search-clear" class="btn-search-clear is-hidden" aria-label="Limpar busca" title="Limpar busca">×</button>
+            </div>
+        </div>
+
+        <div class="toolbar-controls" role="group" aria-label="Ações de visualização">
+            <!-- FILTROS RÁPIDOS DE PILAR -->
+            <div class="pillar-filters" role="group" aria-label="Filtrar por diretoria">
+                <button type="button" class="btn-tool btn-filter is-active" data-filter="all" aria-pressed="true">Todos</button>
+                <button type="button" class="btn-tool btn-filter" data-filter="fin" aria-pressed="false">Financeiro</button>
+                <button type="button" class="btn-tool btn-filter" data-filter="op" aria-pressed="false">Operação</button>
+                <button type="button" class="btn-tool btn-filter" data-filter="com" aria-pressed="false">Comercial</button>
+            </div>
+
+            <span class="toolbar-divider" aria-hidden="true"></span>
+
+            <button type="button" class="btn-tool" id="btn-expand-all" aria-label="Expandir todas as diretorias e sub-ramos">
+                Expandir Tudo
+            </button>
+            <button type="button" class="btn-tool" id="btn-collapse-all" aria-label="Recolher todas as diretorias">
+                Recolher Tudo
+            </button>
+
+            <span class="toolbar-divider" aria-hidden="true"></span>
+
+            <button type="button" class="btn-tool btn-icon" id="btn-zoom-out" aria-label="Diminuir zoom" title="Diminuir zoom">
+                −
+            </button>
+            <button type="button" class="btn-tool btn-zoom-readout" id="btn-zoom-reset" aria-label="Restaurar zoom padrão" title="Zoom atual (clique para reajustar zoom)">
+                100%
+            </button>
+            <button type="button" class="btn-tool btn-icon" id="btn-zoom-in" aria-label="Aumentar zoom" title="Aumentar zoom">
+                +
+            </button>
+            <button type="button" class="btn-tool" id="btn-center-view" aria-label="Centralizar organograma na tela" title="Centralizar e enquadrar organograma">
+                Centralizar
+            </button>
+
+            <span class="toolbar-divider" aria-hidden="true"></span>
+
+            <button type="button" class="btn-tool" id="btn-theme-toggle" aria-label="Alternar tema claro ou escuro" title="Alternar tema (Claro / Escuro)">
+                <span id="theme-toggle-label">Modo Escuro</span>
+            </button>
+            <button type="button" class="btn-tool" id="btn-print" aria-label="Imprimir ou exportar organograma em PDF" title="Exportar / Imprimir PDF">
+                Exportar PDF
+            </button>
+        </div>
+    </nav>
+
+    <main id="pan-container" aria-label="Área interativa do organograma corporativo (arraste para mover)">
         <div class="view-container" id="chart-content">
             <!-- HEADER -->
-            <div class="header-wrapper">
+            <header class="header-wrapper">
                 <h1 class="main-title">ORGANOGRAMA</h1>
-                <img src="assets/logo.png" class="company-logo" alt="Logo" onerror="this.style.display='none'">
-            </div>
-            
-            <div class="org-grid">
-                <!-- LINHAS ESTRUTURAIS -->
-                <div class="line-vertical-spine-through"></div>
-                <div class="line-cross-conselho"></div>
-                <div class="line-cross-gerencia"></div>
-                <div class="line-cross-operacao"></div>
-                
+            </header>
+
+            <div class="org-grid" role="tree" aria-label="Hierarquia Organizacional">
+                <!-- LINHAS ESTRUTURAIS 3D -->
+                <div class="line-vertical-spine-through line-3d-v" aria-hidden="true"></div>
+                <div class="line-cross-conselho line-3d-h" aria-hidden="true"></div>
+                <div class="line-cross-gerencia line-3d-h" aria-hidden="true"></div>
+                <div class="line-cross-operacao line-3d-h" aria-hidden="true"></div>
+
                 <!-- CARDS PRINCIPAIS -->
-                <div class="card theme-socios pos-socios">
-                    <div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div>
-                    <h3>Sócios</h3>
+                <div class="card theme-socios pos-socios" role="treeitem" aria-level="1" data-pillar="governanca">
+                    <div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div>
+                    <h2 class="card-title">Sócios</h2>
                 </div>
-                <div class="card theme-gerencia pos-conselho">
-                    <div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div>
-                    <h3>Conselho</h3><p>LOREM IPSUM</p>
+                <div class="card theme-gerencia pos-conselho" role="treeitem" aria-level="2" data-pillar="governanca">
+                    <div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div>
+                    <h2 class="card-title">Conselho</h2><p class="card-subtitle">Conselho Consultivo</p>
                 </div>
-                <div class="card theme-gerencia pos-ger-projetos">
-                    <div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div>
-                    <h3>Gerente de Projetos</h3><p>LOREM IPSUM</p>
+                <div class="card theme-gerencia pos-ger-projetos" role="treeitem" aria-level="3" data-pillar="governanca">
+                    <div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div>
+                    <h2 class="card-title">Gerente de Projetos</h2><p class="card-subtitle">PMO &amp; Estratégia</p>
                 </div>
-                <div class="card theme-gerencia pos-qualidade">
-                    <div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div>
-                    <h3>Qualidade e Riscos / Segurança / Compliance</h3><p>LOREM IPSUM</p>
+                <div class="card theme-gerencia pos-qualidade" role="treeitem" aria-level="3" data-pillar="governanca">
+                    <div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div>
+                    <h2 class="card-title">Qualidade e Riscos / Segurança / Compliance</h2><p class="card-subtitle">Governança &amp; SGI</p>
                 </div>
-                
-                <!-- DIRETORIAS (CLICÁVEIS COM ÍCONE) -->
+
+                <!-- DIRETORIAS (CLICÁVEIS COM ÍCONE E ACESSIBILIDADE DE TECLADO) -->
                 <!-- Adm Financeiro -->
-                <div class="card theme-operacao pos-financeiro clickable" id="card-financeiro">
-                    <div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div>
-                    <h3>Adm. Financeiro</h3><p>LOREM IPSUM</p>
-                    <div class="expand-icon">+</div>
+                <div class="card theme-operacao pos-financeiro clickable" id="card-financeiro" role="button" tabindex="0" aria-expanded="false" aria-controls="financeiro-tree" data-target="financeiro-tree" aria-label="Diretoria Adm. Financeiro - expandir ou recolher departamentos" data-pillar="financeiro">
+                    <div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div>
+                    <h2 class="card-title">Adm. Financeiro</h2><p class="card-subtitle">Diretoria Executiva</p>
+                    <div class="expand-icon" aria-hidden="true">+</div>
                 </div>
-                
+
                 <!-- Operação -->
-                <div class="card theme-operacao pos-operacao clickable" id="card-operacao">
-                    <div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div>
-                    <h3>Operação</h3><p>LOREM IPSUM</p>
-                    <div class="expand-icon">+</div>
+                <div class="card theme-operacao pos-operacao clickable" id="card-operacao" role="button" tabindex="0" aria-expanded="false" aria-controls="operacao-tree" data-target="operacao-tree" aria-label="Diretoria de Operação - expandir ou recolher departamentos" data-pillar="operacao">
+                    <div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div>
+                    <h2 class="card-title">Operação</h2><p class="card-subtitle">Diretoria Executiva</p>
+                    <div class="expand-icon" aria-hidden="true">+</div>
                 </div>
-                
+
                 <!-- Comercial -->
-                <div class="card theme-operacao pos-comercial clickable" id="card-comercial">
-                    <div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div>
-                    <h3>Comercial</h3><p>LOREM IPSUM</p>
-                    <div class="expand-icon">+</div>
+                <div class="card theme-operacao pos-comercial clickable" id="card-comercial" role="button" tabindex="0" aria-expanded="false" aria-controls="comercial-tree" data-target="comercial-tree" aria-label="Diretoria Comercial - expandir ou recolher departamentos" data-pillar="comercial">
+                    <div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div>
+                    <h2 class="card-title">Comercial</h2><p class="card-subtitle">Diretoria Executiva</p>
+                    <div class="expand-icon" aria-hidden="true">+</div>
                 </div>
 
                 <!-- FILHOS FINANCEIRO -->
-                <div id="financeiro-tree" class="children-area-financeiro collapsed">
+                <div id="financeiro-tree" class="children-area-financeiro collapsed" role="group" aria-label="Estrutura Adm. Financeiro" data-pillar="financeiro">
                     <div class="fin-structure">
                         <div class="fin-stem-container">
-                            <div class="fin-vertical-line anim-line-v"></div>
+                            <div class="fin-vertical-line anim-line-v line-3d-v" aria-hidden="true"></div>
                             <div class="suporte-wrapper">
-                                <div class="suporte-arm anim-line-h"></div>
+                                <div class="suporte-arm anim-line-h line-3d-h" aria-hidden="true"></div>
                                 <div class="card card-small theme-suporte child-anim-card" id="card-suporte">
-                                    <div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div>
-                                    <h3>Suporte Protheus</h3><p>LOREM IPSUM</p>
+                                    <div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div>
+                                    <h3 class="card-title">Suporte Protheus</h3><p class="card-subtitle">Sistemas ERP</p>
                                 </div>
                             </div>
                         </div>
                         <div class="fin-children-row" id="fin-row">
-                            <div class="child-col"><div class="card card-small theme-dept child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>RH-DP</h3><p>LOREM IPSUM</p></div></div>
+                            <div class="child-col"><div class="card card-small theme-dept child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">RH-DP</h3><p class="card-subtitle">Gestão de Pessoas</p></div></div>
                             <div class="child-col">
-                                <div class="card card-small theme-dept child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>Compras</h3><p>LOREM IPSUM</p></div>
-                                <div class="connector-vertical"></div>
-                                <div class="card card-small theme-dept child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>Patrimônio</h3><p>LOREM IPSUM</p></div>
+                                <div class="card card-small theme-dept child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Compras</h3><p class="card-subtitle">Suprimentos</p></div>
+                                <div class="connector-vertical line-3d-v" aria-hidden="true"></div>
+                                <div class="card card-small theme-dept child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Patrimônio</h3><p class="card-subtitle">Controle de Ativos</p></div>
                             </div>
-                            <div class="child-col"><div class="card card-small theme-dept child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>Financeiro</h3><p>LOREM IPSUM</p></div></div>
-                            <div class="child-col"><div class="card card-small theme-dept child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>Contabilidade</h3><p>LOREM IPSUM</p></div></div>
+                            <div class="child-col"><div class="card card-small theme-dept child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Financeiro</h3><p class="card-subtitle">Tesouraria</p></div></div>
+                            <div class="child-col"><div class="card card-small theme-dept child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Contabilidade</h3><p class="card-subtitle">Fiscal &amp; Contábil</p></div></div>
                         </div>
                     </div>
                 </div>
 
-                <!-- FILHOS OPERAÇÃO -->
-                <div id="operacao-tree" class="children-area-operacao collapsed">
+                <!-- FILHOS OPERAÇÃO (NÍVEL 1: TIC, GESTÃO, REGULATÓRIO E NÚCLEO OPERAÇÕES) -->
+                <div id="operacao-tree" class="children-area-operacao collapsed" role="group" aria-label="Estrutura de Operação" data-pillar="operacao">
                     <div class="op-structure">
-                        <div class="op-stem-main anim-line-v"></div>
+                        <div class="op-stem-main anim-line-v line-3d-v" aria-hidden="true"></div>
                         <div class="op-level-tic-gestao">
                             <div class="op-tic-wrapper">
                                 <div class="card card-small theme-cyan child-anim-card">
-                                    <div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div>
-                                    <h3>LOREM IPSUM</h3><p>LOREM IPSUM</p>
+                                    <div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div>
+                                    <h3 class="card-title">TIC</h3><p class="card-subtitle">Infra &amp; Suporte</p>
                                 </div>
-                                <div class="connector-h anim-line-h"></div>
+                                <div class="connector-h anim-line-h line-3d-h" aria-hidden="true"></div>
                             </div>
                             <div class="op-gestao-wrapper">
-                                <div class="connector-h anim-line-h"></div>
+                                <div class="connector-h anim-line-h line-3d-h" aria-hidden="true"></div>
                                 <div class="card card-small theme-cyan child-anim-card">
-                                    <div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div>
-                                    <h3>LOREM IPSUM</h3><p>LOREM IPSUM</p>
+                                    <div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div>
+                                    <h3 class="card-title">Gestão Operacional</h3><p class="card-subtitle">Planejamento</p>
                                 </div>
                             </div>
                         </div>
-                        <div class="op-stem-mid anim-line-v"></div>
+                        <div class="op-stem-mid anim-line-v line-3d-v" aria-hidden="true"></div>
                         <div class="op-regulatorio-container">
-                            <div class="connector-h anim-line-h"></div>
+                            <div class="connector-h anim-line-h line-3d-h" aria-hidden="true"></div>
                             <div class="card card-small theme-cyan child-anim-card">
-                                <div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div>
-                                <h3>LOREM IPSUM</h3><p>LOREM IPSUM</p>
+                                <div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div>
+                                <h3 class="card-title">Regulatório</h3><p class="card-subtitle">Licenças &amp; Normas</p>
                             </div>
                         </div>
-                        <div class="op-stem-bottom-segment anim-line-v"></div>
-                        <div class="card theme-purple child-anim-card">
-                            <div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div>
-                            <h3>Operações</h3>
+                        <div class="op-stem-bottom-segment anim-line-v line-3d-v" aria-hidden="true"></div>
+
+                        <!-- CARD OPERAÇÕES (NÚCLEO ROXO EXPANSÍVEL - CONTROLA AS 5 VERTICAIS) -->
+                        <div class="card theme-purple child-anim-card clickable" id="card-operacoes-core" role="button" tabindex="0" aria-expanded="false" aria-controls="operacoes-core-tree" data-target="operacoes-core-tree" aria-label="Núcleo Operações - expandir ou recolher verticais operacionais">
+                            <div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div>
+                            <h3 class="card-title">Operações</h3><p class="card-subtitle">Gerência Geral</p>
+                            <div class="expand-icon" aria-hidden="true">+</div>
                         </div>
-                        <div class="op-stem-final anim-line-v"></div>
-                        <div class="op-children-row" id="op-row">
-                            <!-- COLUNA LOGÍSTICA -->
-                            <div class="child-col">
-                                <div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3><p>LOREM IPSUM</p></div>
-                                
-                                <div class="log-tree">
-                                    <div class="log-stem-container">
-                                        <div class="log-stem"></div>
-                                        <div class="log-branch b1">
-                                            <div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3><p>LOREM IPSUM</p></div>
-                                            <div class="log-conn"></div>
-                                        </div>
-                                        <div class="log-branch b2">
-                                            <div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3><p>LOREM IPSUM</p></div>
-                                            <div class="log-conn"></div>
-                                        </div>
+
+                        <!-- SUB-ÁRVORE DO NÚCLEO OPERAÇÕES (AS 5 VERTICAIS EXPANSÍVEIS) -->
+                        <div id="operacoes-core-tree" class="operacoes-core-subtree collapsed" role="group" aria-label="Verticais de Operações">
+                            <div class="op-stem-final anim-line-v line-3d-v" aria-hidden="true"></div>
+                            <div class="op-children-row" id="op-row">
+
+                                <!-- 1. COLUNA LOGÍSTICA (EXPANSÍVEL) -->
+                                <div class="child-col trace-v">
+                                    <div class="card card-small theme-red child-anim-card clickable" id="card-op-logistica" role="button" tabindex="0" aria-expanded="false" aria-controls="subtree-logistica" data-target="subtree-logistica" aria-label="Vertical Logística - expandir ou recolher setores">
+                                        <div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div>
+                                        <h3 class="card-title">Logística</h3><p class="card-subtitle">Supply Chain</p>
+                                        <div class="expand-icon" aria-hidden="true">+</div>
                                     </div>
-                                    <div class="log-bottom-row">
-                                        <div class="log-leaf">
-                                            <div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3></div>
-                                            <div class="connector-vertical"></div>
-                                            <div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3><p>LOREM IPSUM</p></div>
-                                            <div class="connector-vertical"></div>
-                                            <div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3><p>LOREM IPSUM</p></div>
-                                        </div>
-                                        <div class="log-leaf">
-                                            <div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3></div>
-                                            <div class="connector-vertical"></div>
-                                            <div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3><p>LOREM IPSUM</p></div>
-                                            <div class="connector-vertical"></div>
-                                            <div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3><p>LOREM IPSUM</p></div>
-                                            <div class="connector-vertical"></div>
-                                            <div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3><p>LOREM IPSUM</p></div>
-                                            <div class="connector-vertical"></div>
-                                            <div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3><p>LOREM IPSUM</p></div>
-                                            <div class="connector-vertical"></div>
-                                            <div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3><p>LOREM IPSUM</p></div>
-                                            <div class="connector-vertical"></div>
-                                            <div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3><p>LOREM IPSUM</p></div>
-                                        </div>
-                                        <div class="log-leaf">
-                                            <div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3></div>
-                                            <div class="connector-vertical"></div>
-                                            <div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3><p>LOREM IPSUM</p></div>
-                                            <div class="connector-vertical"></div>
-                                            <div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3><p>LOREM IPSUM</p></div>
-                                            <div class="connector-vertical"></div>
-                                            <div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3><p>LOREM IPSUM</p></div>
-                                            <div class="connector-vertical"></div>
-                                            <div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3><p>LOREM IPSUM</p></div>
+
+                                    <div id="subtree-logistica" class="vertical-subtree collapsed" role="group" aria-label="Setores de Logística">
+                                        <div class="log-tree">
+                                            <div class="log-stem-container">
+                                                <div class="log-stem anim-line-v line-3d-v" aria-hidden="true"></div>
+                                                <div class="log-branch b1">
+                                                    <div class="card card-small theme-red child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Frota &amp; Rotas</h3><p class="card-subtitle">Controle</p></div>
+                                                    <div class="log-conn anim-line-h line-3d-h" aria-hidden="true"></div>
+                                                </div>
+                                                <div class="log-branch b2">
+                                                    <div class="card card-small theme-red child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Armazenagem</h3><p class="card-subtitle">Estoque Central</p></div>
+                                                    <div class="log-conn anim-line-h line-3d-h" aria-hidden="true"></div>
+                                                </div>
+                                            </div>
+                                            <div class="log-bottom-row">
+                                                <div class="log-leaf">
+                                                    <div class="card card-small theme-red child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Recebimento</h3></div>
+                                                    <div class="connector-vertical line-3d-v" aria-hidden="true"></div>
+                                                    <div class="card card-small theme-red child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Conferência</h3><p class="card-subtitle">Qualidade</p></div>
+                                                    <div class="connector-vertical line-3d-v" aria-hidden="true"></div>
+                                                    <div class="card card-small theme-red child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Endereçamento</h3><p class="card-subtitle">WMS</p></div>
+                                                </div>
+                                                <div class="log-leaf">
+                                                    <div class="card card-small theme-red child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Separação</h3></div>
+                                                    <div class="connector-vertical line-3d-v" aria-hidden="true"></div>
+                                                    <div class="card card-small theme-red child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Embalagem</h3><p class="card-subtitle">Packing</p></div>
+                                                    <div class="connector-vertical line-3d-v" aria-hidden="true"></div>
+                                                    <div class="card card-small theme-red child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Expedição</h3><p class="card-subtitle">Docas</p></div>
+                                                    <div class="connector-vertical line-3d-v" aria-hidden="true"></div>
+                                                    <div class="card card-small theme-red child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Rastreamento</h3><p class="card-subtitle">Telemetria</p></div>
+                                                    <div class="connector-vertical line-3d-v" aria-hidden="true"></div>
+                                                    <div class="card card-small theme-red child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Distribuição</h3><p class="card-subtitle">Last Mile</p></div>
+                                                    <div class="connector-vertical line-3d-v" aria-hidden="true"></div>
+                                                    <div class="card card-small theme-red child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Logística Reversa</h3><p class="card-subtitle">Devoluções</p></div>
+                                                    <div class="connector-vertical line-3d-v" aria-hidden="true"></div>
+                                                    <div class="card card-small theme-red child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Inventário</h3><p class="card-subtitle">Auditoria</p></div>
+                                                </div>
+                                                <div class="log-leaf">
+                                                    <div class="card card-small theme-red child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Transporte</h3></div>
+                                                    <div class="connector-vertical line-3d-v" aria-hidden="true"></div>
+                                                    <div class="card card-small theme-red child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Manutenção Frota</h3><p class="card-subtitle">Preventiva</p></div>
+                                                    <div class="connector-vertical line-3d-v" aria-hidden="true"></div>
+                                                    <div class="card card-small theme-red child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Combustível</h3><p class="card-subtitle">Gestão</p></div>
+                                                    <div class="connector-vertical line-3d-v" aria-hidden="true"></div>
+                                                    <div class="card card-small theme-red child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Motoristas</h3><p class="card-subtitle">Escalas</p></div>
+                                                    <div class="connector-vertical line-3d-v" aria-hidden="true"></div>
+                                                    <div class="card card-small theme-red child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Despacho</h3><p class="card-subtitle">Liberação</p></div>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
-                            
-                            <!-- COLUNA SERVIÇOS -->
-                            <div class="child-col">
-                                <div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3><p>LOREM IPSUM</p></div>
-                                <div class="connector-vertical"></div>
-                                <div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3><p>LOREM IPSUM</p></div>
-                                <div class="connector-vertical"></div>
-                                <div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3><p>LOREM IPSUM</p></div>
-                                <div class="connector-vertical"></div>
-                                <div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3><p>LOREM IPSUM</p></div>
-                                <div class="connector-vertical"></div>
-                                <div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3><p>LOREM IPSUM</p></div>
-                                <div class="connector-vertical"></div>
-                                <div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3><p>LOREM IPSUM</p></div>
-                                <div class="connector-vertical"></div>
-                                <div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3><p>LOREM IPSUM</p></div>
-                                <div class="connector-vertical"></div>
-                                <div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3><p>LOREM IPSUM</p></div>
-                                <div class="connector-vertical"></div>
-                                <div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3><p>LOREM IPSUM</p></div>
-                                <div class="connector-vertical"></div>
-                                <div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3><p>LOREM IPSUM</p></div>
-                                <div class="connector-vertical"></div>
-                                <div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3><p>LOREM IPSUM</p></div>
-                                <div class="connector-vertical"></div>
-                                <div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3><p>LOREM IPSUM</p></div>
-                                <div class="connector-vertical"></div>
-                                <div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3><p>LOREM IPSUM</p></div>
-                                <div class="connector-vertical"></div>
-                                <div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3><p>LOREM IPSUM</p></div>
-                                <div class="connector-vertical"></div>
-                                <div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3><p>LOREM IPSUM</p></div>
-                            </div>
-                            
-                            <!-- COLUNA ALIMENTAÇÃO -->
-                            <div class="child-col">
-                                <div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3><p>LOREM IPSUM</p></div>
-                                <div class="connector-vertical"></div>
-                                <div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3></div>
-                                <div class="connector-vertical"></div>
-                                <div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3><p>LOREM IPSUM</p></div>
-                                <div class="connector-vertical"></div>
-                                <div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3><p>LOREM IPSUM</p></div>
-                                <div class="connector-vertical"></div>
-                                <div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3><p>LOREM IPSUM</p></div>
-                            </div>
 
-                            <!-- COLUNA ENGENHARIA -->
-                            <div class="child-col">
-                                <div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3><p>LOREM IPSUM</p></div>
-                                <div class="connector-vertical"></div>
-                                <div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3><p>LOREM IPSUM</p></div>
-                                <div class="connector-vertical"></div>
-                                <div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3><p>LOREM IPSUM</p></div>
-                                <div class="connector-vertical"></div>
-                                <div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3><p>LOREM IPSUM</p></div>
-                                <div class="connector-vertical"></div>
-                                <div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3><p>LOREM IPSUM</p></div>
+                                <!-- 2. COLUNA SERVIÇOS (EXPANSÍVEL) -->
+                                <div class="child-col">
+                                    <div class="card card-small theme-red child-anim-card clickable" id="card-op-servicos" role="button" tabindex="0" aria-expanded="false" aria-controls="subtree-servicos" data-target="subtree-servicos" aria-label="Vertical Serviços - expandir ou recolher setores">
+                                        <div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div>
+                                        <h3 class="card-title">Serviços</h3><p class="card-subtitle">Facilities</p>
+                                        <div class="expand-icon" aria-hidden="true">+</div>
+                                    </div>
+
+                                    <div id="subtree-servicos" class="vertical-subtree collapsed" role="group" aria-label="Setores de Serviços">
+                                        <div class="connector-vertical line-3d-v" aria-hidden="true"></div>
+                                        <div class="card card-small theme-red child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Atendimento</h3><p class="card-subtitle">Front Office</p></div>
+                                        <div class="connector-vertical line-3d-v" aria-hidden="true"></div>
+                                        <div class="card card-small theme-red child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Suporte Campo</h3><p class="card-subtitle">Equipes</p></div>
+                                        <div class="connector-vertical line-3d-v" aria-hidden="true"></div>
+                                        <div class="card card-small theme-red child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Limpeza &amp; Conserv.</h3><p class="card-subtitle">Zeladoria</p></div>
+                                        <div class="connector-vertical line-3d-v" aria-hidden="true"></div>
+                                        <div class="card card-small theme-red child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Segurança Patr.</h3><p class="card-subtitle">Portaria</p></div>
+                                        <div class="connector-vertical line-3d-v" aria-hidden="true"></div>
+                                        <div class="card card-small theme-red child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Manutenção Predial</h3><p class="card-subtitle">Infra</p></div>
+                                        <div class="connector-vertical line-3d-v" aria-hidden="true"></div>
+                                        <div class="card card-small theme-red child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Terceirizados</h3><p class="card-subtitle">Contratos</p></div>
+                                        <div class="connector-vertical line-3d-v" aria-hidden="true"></div>
+                                        <div class="card card-small theme-red child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">SLA &amp; Indicadores</h3><p class="card-subtitle">Performance</p></div>
+                                        <div class="connector-vertical line-3d-v" aria-hidden="true"></div>
+                                        <div class="card card-small theme-red child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Treinamento Op.</h3><p class="card-subtitle">Capacitação</p></div>
+                                        <div class="connector-vertical line-3d-v" aria-hidden="true"></div>
+                                        <div class="card card-small theme-red child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">EPI &amp; Uniformes</h3><p class="card-subtitle">Controle</p></div>
+                                        <div class="connector-vertical line-3d-v" aria-hidden="true"></div>
+                                        <div class="card card-small theme-red child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Supervisão Turno A</h3><p class="card-subtitle">Matutino</p></div>
+                                        <div class="connector-vertical line-3d-v" aria-hidden="true"></div>
+                                        <div class="card card-small theme-red child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Supervisão Turno B</h3><p class="card-subtitle">Vespertino</p></div>
+                                        <div class="connector-vertical line-3d-v" aria-hidden="true"></div>
+                                        <div class="card card-small theme-red child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Supervisão Turno C</h3><p class="card-subtitle">Noturno</p></div>
+                                        <div class="connector-vertical line-3d-v" aria-hidden="true"></div>
+                                        <div class="card card-small theme-red child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Plantão Operacional</h3><p class="card-subtitle">24/7</p></div>
+                                        <div class="connector-vertical line-3d-v" aria-hidden="true"></div>
+                                        <div class="card card-small theme-red child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Relatórios Diários</h3><p class="card-subtitle">Fechamento</p></div>
+                                    </div>
+                                </div>
+
+                                <!-- 3. COLUNA ALIMENTAÇÃO (EXPANSÍVEL) -->
+                                <div class="child-col">
+                                    <div class="card card-small theme-red child-anim-card clickable" id="card-op-alimentacao" role="button" tabindex="0" aria-expanded="false" aria-controls="subtree-alimentacao" data-target="subtree-alimentacao" aria-label="Vertical Alimentação - expandir ou recolher setores">
+                                        <div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div>
+                                        <h3 class="card-title">Alimentação</h3><p class="card-subtitle">Nutrição</p>
+                                        <div class="expand-icon" aria-hidden="true">+</div>
+                                    </div>
+
+                                    <div id="subtree-alimentacao" class="vertical-subtree collapsed" role="group" aria-label="Setores de Alimentação">
+                                        <div class="connector-vertical line-3d-v" aria-hidden="true"></div>
+                                        <div class="card card-small theme-red child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Cozinha Industrial</h3></div>
+                                        <div class="connector-vertical line-3d-v" aria-hidden="true"></div>
+                                        <div class="card card-small theme-red child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Controle Bromat.</h3><p class="card-subtitle">Qualidade</p></div>
+                                        <div class="connector-vertical line-3d-v" aria-hidden="true"></div>
+                                        <div class="card card-small theme-red child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Insumos &amp; Estoque</h3><p class="card-subtitle">Despensa</p></div>
+                                        <div class="connector-vertical line-3d-v" aria-hidden="true"></div>
+                                        <div class="card card-small theme-red child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Refeitórios</h3><p class="card-subtitle">Atendimento</p></div>
+                                    </div>
+                                </div>
+
+                                <!-- 4. COLUNA ENGENHARIA (EXPANSÍVEL) -->
+                                <div class="child-col">
+                                    <div class="card card-small theme-red child-anim-card clickable" id="card-op-engenharia" role="button" tabindex="0" aria-expanded="false" aria-controls="subtree-engenharia" data-target="subtree-engenharia" aria-label="Vertical Engenharia - expandir ou recolher setores">
+                                        <div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div>
+                                        <h3 class="card-title">Engenharia</h3><p class="card-subtitle">Projetos &amp; Obras</p>
+                                        <div class="expand-icon" aria-hidden="true">+</div>
+                                    </div>
+
+                                    <div id="subtree-engenharia" class="vertical-subtree collapsed" role="group" aria-label="Setores de Engenharia">
+                                        <div class="connector-vertical line-3d-v" aria-hidden="true"></div>
+                                        <div class="card card-small theme-red child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Planejamento Eng.</h3><p class="card-subtitle">Cronogramas</p></div>
+                                        <div class="connector-vertical line-3d-v" aria-hidden="true"></div>
+                                        <div class="card card-small theme-red child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Execução Civil</h3><p class="card-subtitle">Canteiro</p></div>
+                                        <div class="connector-vertical line-3d-v" aria-hidden="true"></div>
+                                        <div class="card card-small theme-red child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Elétrica &amp; Autom.</h3><p class="card-subtitle">Sistemas</p></div>
+                                        <div class="connector-vertical line-3d-v" aria-hidden="true"></div>
+                                        <div class="card card-small theme-red child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Segurança do Trab.</h3><p class="card-subtitle">SESMT</p></div>
+                                    </div>
+                                </div>
+
+                                <!-- 5. COLUNA MEIO AMBIENTE (EXPANSÍVEL) -->
+                                <div class="child-col">
+                                    <div class="card card-small theme-red child-anim-card clickable" id="card-op-ambiente" role="button" tabindex="0" aria-expanded="false" aria-controls="subtree-ambiente" data-target="subtree-ambiente" aria-label="Vertical Meio Ambiente - expandir ou recolher setores">
+                                        <div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div>
+                                        <h3 class="card-title">Meio Ambiente</h3><p class="card-subtitle">Sustentabilidade</p>
+                                        <div class="expand-icon" aria-hidden="true">+</div>
+                                    </div>
+
+                                    <div id="subtree-ambiente" class="vertical-subtree collapsed" role="group" aria-label="Setores de Meio Ambiente">
+                                        <div class="connector-vertical line-3d-v" aria-hidden="true"></div>
+                                        <div class="card card-small theme-red child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Gestão de Resíduos</h3><p class="card-subtitle">PGRS &amp; Coleta</p></div>
+                                        <div class="connector-vertical line-3d-v" aria-hidden="true"></div>
+                                        <div class="card card-small theme-red child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Licenciamento Amb.</h3><p class="card-subtitle">ISO 14001 &amp; ESG</p></div>
+                                    </div>
+                                </div>
+
                             </div>
-                            
-                            <div class="child-col"><div class="card card-small theme-red child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>LOREM IPSUM</h3><p>LOREM IPSUM</p></div></div>
                         </div>
                     </div>
                 </div>
 
                 <!-- FILHOS COMERCIAL -->
-                <div id="comercial-tree" class="children-area-comercial collapsed">
+                <div id="comercial-tree" class="children-area-comercial collapsed" role="group" aria-label="Estrutura Comercial" data-pillar="comercial">
                     <div class="com-structure">
-                        <div class="com-stem-1 anim-line-v"></div>
+                        <div class="com-stem-1 anim-line-v line-3d-v" aria-hidden="true"></div>
                         <div class="card card-small theme-cyan child-anim-card">
-                            <div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="16" ry="16"/><rect class="border-fg" rx="16" ry="16"/></svg></div>
-                            <h3>Gestão</h3><p>LOREM IPSUM</p>
+                            <div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="16" ry="16"/><rect class="border-fg" rx="16" ry="16"/></svg></div>
+                            <h3 class="card-title">Gestão</h3><p class="card-subtitle">Inteligência Comercial</p>
                         </div>
-                        <div class="com-stem-2 anim-line-v">
+                        <div class="com-stem-2">
+                            <div class="com-stem-2-line anim-line-v line-3d-v" aria-hidden="true"></div>
                             <div class="com-juridico-wrapper">
-                                <div class="com-juridico-arm anim-line-h"></div>
+                                <div class="com-juridico-arm anim-line-h line-3d-h" aria-hidden="true"></div>
                                 <div class="card card-small theme-cyan child-anim-card">
-                                    <div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div>
-                                    <h3>Jurídico</h3><p>LOREM IPSUM</p>
+                                    <div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div>
+                                    <h3 class="card-title">Jurídico</h3><p class="card-subtitle">Contratos &amp; Editais</p>
                                 </div>
                             </div>
                         </div>
                         <div class="com-children-row" id="com-row">
-                            <div class="child-col"><div class="card card-small theme-dept child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>Comercial/ Lic</h3><p>LOREM IPSUM</p></div></div>
-                            <div class="child-col"><div class="card card-small theme-dept child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>Comercial/ Lic</h3><p>LOREM IPSUM</p></div></div>
-                            <div class="child-col"><div class="card card-small theme-dept child-anim-card"><div class="card-svg-container"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3>Novos Negócios</h3><p>LOREM IPSUM</p></div></div>
+                            <div class="child-col"><div class="card card-small theme-dept child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Comercial / Lic. I</h3><p class="card-subtitle">Setor Público</p></div></div>
+                            <div class="child-col"><div class="card card-small theme-dept child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Comercial / Lic. II</h3><p class="card-subtitle">Contas Privadas</p></div></div>
+                            <div class="child-col"><div class="card card-small theme-dept child-anim-card"><div class="card-svg-container" aria-hidden="true"><svg class="border-svg"><rect class="border-bg" rx="25" ry="25"/><rect class="border-fg" rx="25" ry="25"/></svg></div><h3 class="card-title">Novos Negócios</h3><p class="card-subtitle">Expansão &amp; Parcerias</p></div></div>
                         </div>
                     </div>
                 </div>
 
             </div>
         </div>
-    </div>
+    </main>
 
-    <!-- GSAP (GreenSock Animation Platform) -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-    
-    <!-- Script Externo -->
+    <!-- DRAWER LATERAL EXECUTIVO DE DETALHES DO SETOR -->
+    <div id="drawer-backdrop" class="drawer-backdrop is-hidden" aria-hidden="true"></div>
+    <aside id="detail-drawer" class="detail-drawer is-hidden" role="dialog" aria-modal="false" aria-labelledby="drawer-title" aria-hidden="true">
+        <div class="drawer-header">
+            <div class="drawer-header-meta">
+                <span id="drawer-pillar-badge" class="drawer-badge">Governança</span>
+                <span id="drawer-code" class="drawer-code">GOV-01</span>
+            </div>
+            <button type="button" id="btn-drawer-close" class="btn-drawer-close" aria-label="Fechar painel de detalhes" title="Fechar (Esc)">
+                ×
+            </button>
+        </div>
+
+        <div class="drawer-body">
+            <h2 id="drawer-title" class="drawer-title">Sócios</h2>
+            <p id="drawer-subtitle" class="drawer-subtitle">Conselho &amp; Diretoria Executiva</p>
+
+            <div class="drawer-stats-grid">
+                <div class="drawer-stat-card">
+                    <span class="drawer-stat-label">Liderança / Gestor</span>
+                    <strong id="drawer-manager" class="drawer-stat-value">Conselho Executivo</strong>
+                </div>
+                <div class="drawer-stat-card">
+                    <span class="drawer-stat-label">Efetivo (Headcount)</span>
+                    <strong id="drawer-headcount" class="drawer-stat-value">8 executivos</strong>
+                </div>
+            </div>
+
+            <div class="drawer-section">
+                <h3 class="drawer-section-title">Escopo &amp; Responsabilidades</h3>
+                <ul id="drawer-responsibilities" class="drawer-list"></ul>
+            </div>
+
+            <div class="drawer-section">
+                <h3 class="drawer-section-title">Indicadores-Chave (KPIs &amp; SLAs)</h3>
+                <div id="drawer-kpis" class="drawer-tags"></div>
+            </div>
+
+            <div class="drawer-section">
+                <h3 class="drawer-section-title">Sistemas &amp; Ferramentas</h3>
+                <div id="drawer-systems" class="drawer-tags"></div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- GSAP (GreenSock Animation Platform) com Subresource Integrity (SRI) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js" integrity="sha384-d+vyQ0dYcymoP8ndq2hW7FGC50nqGdXUEgoOUGxbbkAJwZqL7h+jKN0GGgn9hFDS" crossorigin="anonymous"></script>
+
+    <!-- Base de Dados de Governança e Script Principal -->
+    <script src="js/data.js"></script>
     <script src="js/script.js"></script>
 </body>
 </html>
